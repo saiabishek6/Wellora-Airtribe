@@ -38,6 +38,7 @@
   --radius-panel: 28px;
 }
 
+@layer base {
 :root {
   color-scheme: light;
 }
@@ -73,6 +74,7 @@ h1, h2, h3, .serif {
   outline: 3px solid var(--color-gold);
   outline-offset: 2px;
   border-radius: 6px;
+}
 }
 
 /* The one orchestrated motion: rings draw in on load. */

@@ -87,8 +87,8 @@ export function generateSampleReadings(opts: { seed: number; tz: string; days?: 
     [7.25, 21].forEach((h) => {
       const at = day0 + h * H;
       if (at > now.getTime()) return;
-      const sys = Math.round(122 + gauss(r) * 5 + (h > 12 ? 3 : 0));
-      const dia = Math.round(80 + gauss(r) * 3);
+      const sys = Math.round(119 + gauss(r) * 5 + (h > 12 ? 3 : 0));
+      const dia = Math.round(76 + gauss(r) * 3);
       out.push({ type: "bp_sys", value: sys, unit: "mmHg", taken_at: iso(at) });
       out.push({ type: "bp_dia", value: dia, unit: "mmHg", taken_at: iso(at) });
     });

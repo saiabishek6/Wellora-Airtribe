@@ -3,7 +3,8 @@
  * Rules for every chart: the number is shown too, colour is never the only
  * signal (zones and goals carry text or shape), and wording stays calm.
  */
-import type { ReactNode } from "react";
+"use client";
+import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 
 export const C = {
   sage: "#1F4D3A",
@@ -30,9 +31,26 @@ const pts = (v: number[], W: number, H: number, lo: number, hi: number, pad = 2)
     .map((y, i) => `${(pad + (i * (W - 2 * pad)) / Math.max(v.length - 1, 1)).toFixed(1)},${yy(y, H, lo, hi, pad).toFixed(1)}`)
     .join(" ");
 
-function Svg({ w, h, label, children, className = "" }: { w: number; h: number; label: string; children: ReactNode; className?: string }) {
+/**
+ * Charts measure their container so one SVG unit is one CSS pixel: labels stay
+ * the same size whether the chart is in a phone tile or a wide desktop panel.
+ */
+function useW(fallback = 288): [RefObject<SVGSVGElement | null>, number] {
+  const ref = useRef<SVGSVGElement>(null);
+  const [w, setW] = useState(fallback);
+  useLayoutEffect(() => {
+    const el = ref.current?.parentElement;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setW(Math.max(160, Math.round(e.contentRect.width))));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, w];
+}
+
+function Svg({ w, h, label, children, className = "", svgRef }: { w: number; h: number; label: string; children: ReactNode; className?: string; svgRef?: RefObject<SVGSVGElement | null> }) {
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={label} className={`block h-auto w-full overflow-visible ${className}`}>
+    <svg ref={svgRef} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={label} className={`block h-auto w-full overflow-visible ${className}`}>
       <title>{label}</title>
       {children}
     </svg>
@@ -108,11 +126,12 @@ export function MiniRing({ p, color, size = 34, label }: { p: number; color: str
 // ---------------------------------------------------------------------------
 /** Steps by hour, 24 buckets. Empty hours keep a thin track so the day shape reads. */
 export function HourlyBars({ hours, color = C.sage, height = 56 }: { hours: number[]; color?: string; height?: number }) {
-  const W = 288, H = height, mx = Math.max(...hours, 1), bw = W / 24;
+  const [ref, W] = useW();
+  const H = height, mx = Math.max(...hours, 1), bw = W / 24;
   const peak = hours.indexOf(Math.max(...hours));
   const total = hours.reduce((a, b) => a + b, 0);
   return (
-    <Svg w={W} h={H + 14} label={`Steps by hour today, ${fmt(total)} in total, most at ${peak}:00 with ${fmt(hours[peak] ?? 0)} steps`}>
+    <Svg svgRef={ref} w={W} h={H + 14} label={`Steps by hour today, ${fmt(total)} in total, most at ${peak}:00 with ${fmt(hours[peak] ?? 0)} steps`}>
       {hours.map((v, i) => {
         const h = Math.max((v / mx) * (H - 4), 2);
         return <rect key={i} x={i * bw + 1} y={H - h} width={bw - 2} height={h} rx={1.5} fill={v ? color : C.track} />;
@@ -130,15 +149,16 @@ export function HourlyBars({ hours, color = C.sage, height = 56 }: { hours: numb
 export function GoalBars({
   values, labels, goal, unit, max, height = 96, onColor = C.sage, offColor = C.moss, decimals = 0,
 }: { values: number[]; labels: string[]; goal: number; unit: string; max?: number; height?: number; onColor?: string; offColor?: string; decimals?: number }) {
-  const W = 288, H = height, top = 14, hi = max ?? Math.max(goal * 1.25, ...values);
+  const [ref, W] = useW();
+  const H = height, top = 14, hi = max ?? Math.max(goal * 1.25, ...values);
   const bw = W / values.length, gy = yy(goal, H, 0, hi, 0);
   const show = (v: number) => (decimals ? v.toFixed(decimals) : fmt(v));
   const met = values.filter((v) => v >= goal).length;
   return (
-    <Svg w={W} h={H + top + 14} label={`${values.length} days of ${unit}: ${values.map((v, i) => `${labels[i]} ${show(v)}`).join(", ")}. Goal ${show(goal)}, met on ${met} days.`}>
+    <Svg svgRef={ref} w={W} h={H + top + 14} label={`${values.length} days of ${unit}: ${values.map((v, i) => `${labels[i]} ${show(v)}`).join(", ")}. Goal ${show(goal)}, met on ${met} days.`}>
       <g transform={`translate(0 ${top})`}>
         {values.map((v, i) => {
-          const h = Math.max(H - yy(v, H, 0, hi, 0), 2), x = i * bw + bw * 0.18, w = bw * 0.64;
+          const h = Math.max(H - yy(v, H, 0, hi, 0), 2), w = Math.min(bw * 0.64, 30), x = i * bw + (bw - w) / 2;
           const ok = v >= goal;
           return (
             <g key={i}>
@@ -159,7 +179,7 @@ export function GoalBars({
 export function Streak({ met, labels }: { met: boolean[]; labels: string[] }) {
   const W = 7 * 34;
   return (
-    <Svg w={W} h={42} label={`Goal met on ${met.filter(Boolean).length} of ${met.length} days: ${met.map((m, i) => `${labels[i]} ${m ? "met" : "not met"}`).join(", ")}`}>
+    <Svg className="max-w-[260px]" w={W} h={42} label={`Goal met on ${met.filter(Boolean).length} of ${met.length} days: ${met.map((m, i) => `${labels[i]} ${m ? "met" : "not met"}`).join(", ")}`}>
       {met.map((m, i) => (
         <g key={i} transform={`translate(${17 + i * 34} 14)`}>
           <circle r={11} fill={m ? C.gold : "none"} stroke={m ? C.gold : C.track} strokeWidth={2} />
@@ -178,7 +198,7 @@ export function Streak({ met, labels }: { met: boolean[]; labels: string[] }) {
 export function Glasses({ filled, total = 8 }: { filled: number; total?: number }) {
   const n = Math.max(total, filled), W = n * 34;
   return (
-    <Svg w={W} h={62} label={`${filled} of ${total} glasses of water`}>
+    <Svg className="max-w-[320px]" w={W} h={62} label={`${filled} of ${total} glasses of water`}>
       {Array.from({ length: n }, (_, i) => {
         const x = 4 + i * 34, f = i < filled;
         return (
@@ -194,12 +214,13 @@ export function Glasses({ filled, total = 8 }: { filled: number; total?: number 
 
 /** Protein by meal: a coloured block per meal toward the gold goal line. */
 export function ProteinBlocks({ meals, goal }: { meals: { label: string; g: number }[]; goal: number }) {
-  const W = 288, total = meals.reduce((a, m) => a + m.g, 0), scale = Math.max(goal, total) * 1.02;
+  const [ref, W] = useW();
+  const total = meals.reduce((a, m) => a + m.g, 0), scale = Math.max(goal, total) * 1.02;
   const s = W / scale, colors = [C.sage, C.moss, C.gold, C.pale, C.leaf];
   let x = 0;
   const left = Math.max(goal - total, 0);
   return (
-    <Svg w={W} h={58} label={`Protein ${fmt(total)} of ${fmt(goal)} grams: ${meals.map((m) => `${m.label} ${fmt(m.g)} g`).join(", ")}`}>
+    <Svg svgRef={ref} w={W} h={58} label={`Protein ${fmt(total)} of ${fmt(goal)} grams: ${meals.map((m) => `${m.label} ${fmt(m.g)} g`).join(", ")}`}>
       {meals.map((m, i) => {
         const w = Math.max(m.g * s - 3, 2), node = (
           <g key={i}>
@@ -253,7 +274,8 @@ export type TimePoint = { t: number; v: number }; // t = hours since local midni
 export function GlucoseCurve({
   points, meals = [], from = 6, to = 22, band = [70, 140], height = 120, animate = false,
 }: { points: TimePoint[]; meals?: { t: number; label: string }[]; from?: number; to?: number; band?: [number, number]; height?: number; animate?: boolean }) {
-  const W = 288, H = height, lo = 50, hi = Math.max(200, ...points.map((p) => p.v + 10));
+  const [ref, W] = useW();
+  const H = height, lo = 50, hi = Math.max(200, ...points.map((p) => p.v + 10));
   const xs = (t: number) => 24 + ((t - from) / (to - from)) * (W - 28);
   const vis = points.filter((p) => p.t >= from && p.t <= to);
   const line = vis.map((p) => `${xs(p.t).toFixed(1)},${yy(p.v, H, lo, hi).toFixed(1)}`).join(" ");
@@ -261,7 +283,7 @@ export function GlucoseCurve({
   const last = vis[vis.length - 1];
   const yb1 = yy(band[1], H, lo, hi), yb0 = yy(band[0], H, lo, hi);
   return (
-    <Svg w={W} h={H + 16} label={`Blood sugar from ${from}:00 to ${to}:00. Target band ${band[0]} to ${band[1]} mg/dL. Highest ${peak?.v ?? "—"}, latest ${last?.v ?? "—"} mg/dL.`}>
+    <Svg svgRef={ref} w={W} h={H + 16} label={`Blood sugar from ${from}:00 to ${to}:00. Target band ${band[0]} to ${band[1]} mg/dL. Highest ${peak?.v ?? "—"}, latest ${last?.v ?? "—"} mg/dL.`}>
       <rect x={24} y={yb1} width={W - 24} height={yb0 - yb1} fill={C.mist} rx={4} />
       <text x={20} y={yb1 + 3} fontSize={9} textAnchor="end" fill={C.muted}>{band[1]}</text>
       <text x={20} y={yb0 + 3} fontSize={9} textAnchor="end" fill={C.muted}>{band[0]}</text>
@@ -294,9 +316,10 @@ function clock(h: number) {
 
 /** Time in range as one bar: in range (moss), above (gold, hatched), below (rust). Each part labelled. */
 export function TimeInRange({ inRange, above, below }: { inRange: number; above: number; below: number }) {
-  const W = 288, s = W / 100;
+  const [ref, W] = useW();
+  const s = W / 100;
   return (
-    <Svg w={W} h={42} label={`Time in range ${inRange}%, above ${above}%, below ${below}%`}>
+    <Svg svgRef={ref} w={W} h={42} label={`Time in range ${inRange}%, above ${above}%, below ${below}%`}>
       <defs>
         <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <rect width="5" height="5" fill={C.gold} />
@@ -315,10 +338,11 @@ export function TimeInRange({ inRange, above, below }: { inRange: number; above:
 
 /** Heart rate low–high range per bucket; resting rate as a dashed line with a dot. */
 export function HeartRange({ buckets, resting, height = 96 }: { buckets: { label: string; min: number; max: number }[]; resting: number; height?: number }) {
-  const W = 288, H = height, lo = 40, hi = Math.max(140, ...buckets.map((b) => b.max + 5)), bw = (W - 20) / Math.max(buckets.length, 1);
+  const [ref, W] = useW();
+  const H = height, lo = 40, hi = Math.max(140, ...buckets.map((b) => b.max + 5)), bw = (W - 20) / Math.max(buckets.length, 1);
   const top = buckets.reduce((a, b) => (b.max > a.max ? b : a), buckets[0] ?? { label: "", min: 0, max: 0 });
   return (
-    <Svg w={W} h={H + 14} label={`Heart rate by ${buckets.length > 12 ? "hour" : "period"}, resting ${resting} bpm, highest ${top.max} bpm at ${top.label}`}>
+    <Svg svgRef={ref} w={W} h={H + 14} label={`Heart rate by ${buckets.length > 12 ? "hour" : "period"}, resting ${resting} bpm, highest ${top.max} bpm at ${top.label}`}>
       <line x1={20} x2={W} y1={yy(resting, H, lo, hi)} y2={yy(resting, H, lo, hi)} stroke={C.gold} strokeDasharray="3 3" strokeWidth={1.5} />
       <circle cx={8} cy={yy(resting, H, lo, hi)} r={4} fill={C.sage} />
       {buckets.map((b, i) => (
@@ -333,29 +357,31 @@ export function HeartRange({ buckets, resting, height = 96 }: { buckets: { label
 
 /** BP readings as dots on calm-to-high zone bands, each labelled sys/dia. */
 export function BpZones({ readings, height = 110 }: { readings: { sys: number; dia: number; label?: string }[]; height?: number }) {
-  const W = 288, H = height, lo = 95, hi = Math.max(160, ...readings.map((r) => r.sys + 8));
+  const [ref, W] = useW();
+  const H = height, lo = 95, hi = Math.max(160, ...readings.map((r) => r.sys + 8));
   const zones: [number, number, string, string][] = [
     [lo, 120, C.mist, "normal"],
     [120, 130, C.warnBg, "elevated"],
     [130, 140, C.alertBg, "high"],
     [140, hi, "#EDCBBE", "high, stage 2"],
   ];
-  const step = (W - 40) / Math.max(readings.length - 1, 1);
+  const left = 64, step = (W - left - 24) / Math.max(readings.length - 1, 1);
   return (
-    <Svg w={W} h={H + 14} label={`Blood pressure, last ${readings.length} readings: ${readings.map((r) => `${r.sys}/${r.dia}`).join(", ")}`}>
+    <Svg svgRef={ref} w={W} h={H + 14} label={`Blood pressure, last ${readings.length} readings: ${readings.map((r) => `${r.sys}/${r.dia}`).join(", ")}`}>
       {zones.map(([a, b, c, n]) => (
         <g key={n}>
-          <rect x={0} y={yy(b, H, lo, hi, 0)} width={W} height={yy(a, H, lo, hi, 0) - yy(b, H, lo, hi, 0)} fill={c} />
-          <text x={W - 4} y={yy(b, H, lo, hi, 0) + 10} fontSize={8.5} textAnchor="end" fill={C.muted}>{n}</text>
+          <rect x={0} y={yy(b, H, lo, hi, 0)} width={W} height={yy(a, H, lo, hi, 0) - yy(b, H, lo, hi, 0)} fill={c} rx={2} />
+          <text x={6} y={yy(b, H, lo, hi, 0) + 11} fontSize={9} fill={C.muted}>{n}</text>
         </g>
       ))}
       {readings.map((r, i) => {
-        const x = 18 + i * step, y = yy(r.sys, H, lo, hi, 0);
+        const x = left + 12 + i * step, y = yy(r.sys, H, lo, hi, 0);
+        const showLabel = r.label && r.label !== readings[i - 1]?.label;
         return (
           <g key={i}>
             <circle cx={x} cy={y} r={5} fill={C.sage} />
-            <text x={x} y={y - 8} fontSize={8.5} textAnchor="middle" fill={C.ink} className="num">{r.sys}/{r.dia}</text>
-            {r.label && <text x={x} y={H + 12} fontSize={9} textAnchor="middle" fill={C.muted}>{r.label}</text>}
+            <text x={x} y={y - 8} fontSize={9} textAnchor="middle" fill={C.ink} className="num">{r.sys}/{r.dia}</text>
+            {showLabel && <text x={x} y={H + 12} fontSize={9} textAnchor="middle" fill={C.muted}>{r.label}</text>}
           </g>
         );
       })}
@@ -370,11 +396,12 @@ const STAGE_COLOR: Record<Stage, string> = { awake: C.gold, rem: C.leaf, light: 
 const STAGE_NAME: Record<Stage, string> = { awake: "Awake", rem: "REM", light: "Light", deep: "Deep" };
 
 export function Hypnogram({ segments, start, end, height = 100 }: { segments: { stage: Stage; min: number }[]; start: string; end: string; height?: number }) {
-  const W = 288, row = (height - 16) / 4, left = 40, tot = segments.reduce((a, s) => a + s.min, 0) || 1;
+  const [ref, W] = useW();
+  const row = (height - 16) / 4, left = 40, tot = segments.reduce((a, s) => a + s.min, 0) || 1;
   const byStage = STAGE_ORDER.map((s) => ({ s, m: segments.filter((x) => x.stage === s).reduce((a, x) => a + x.min, 0) }));
   let x = left;
   return (
-    <Svg w={W} h={height} label={`Sleep stages from ${start} to ${end}: ${byStage.map((b) => `${STAGE_NAME[b.s]} ${Math.round(b.m)} minutes`).join(", ")}`}>
+    <Svg svgRef={ref} w={W} h={height} label={`Sleep stages from ${start} to ${end}: ${byStage.map((b) => `${STAGE_NAME[b.s]} ${Math.round(b.m)} minutes`).join(", ")}`}>
       {STAGE_ORDER.map((s, i) => (
         <text key={s} x={0} y={i * row + row / 2 + 4} fontSize={9} fill={C.muted}>{STAGE_NAME[s]}</text>
       ))}
@@ -392,11 +419,12 @@ export function Hypnogram({ segments, start, end, height = 100 }: { segments: { 
 
 /** A line inside a shaded usual range, each point a dot. Used for respiration and HRV. */
 export function BandLine({ values, labels, band, unit, height = 90, decimals = 1, color = C.moss }: { values: number[]; labels: string[]; band: [number, number]; unit: string; height?: number; decimals?: number; color?: string }) {
-  const W = 288, H = height;
+  const [ref, W] = useW();
+  const H = height;
   const lo = Math.min(band[0] - 2, ...values) - 1, hi = Math.max(band[1] + 2, ...values) + 1;
   const xs = (i: number) => 14 + (i * (W - 28)) / Math.max(values.length - 1, 1);
   return (
-    <Svg w={W} h={H + 14} label={`${unit}: ${values.map((v, i) => `${labels[i]} ${v.toFixed(decimals)}`).join(", ")}. Usual range ${band[0]} to ${band[1]}.`}>
+    <Svg svgRef={ref} w={W} h={H + 14} label={`${unit}: ${values.map((v, i) => `${labels[i]} ${v.toFixed(decimals)}`).join(", ")}. Usual range ${band[0]} to ${band[1]}.`}>
       <rect x={0} y={yy(band[1], H, lo, hi)} width={W} height={yy(band[0], H, lo, hi) - yy(band[1], H, lo, hi)} fill={C.mist} rx={4} />
       <text x={W - 4} y={yy(band[1], H, lo, hi) + 11} fontSize={9} textAnchor="end" fill={C.sage}>usual {band[0]}–{band[1]}</text>
       <polyline fill="none" stroke={color} strokeWidth={2.2} strokeLinejoin="round" points={values.map((v, i) => `${xs(i)},${yy(v, H, lo, hi)}`).join(" ")} />
@@ -425,10 +453,11 @@ export function Sparkline({ values, band, lo, hi, color = C.sage, label }: { val
 
 /** Weight trend line. Never a red "fail". */
 export function WeightTrend({ values, labels }: { values: number[]; labels: string[] }) {
-  const W = 288, H = 80, lo = Math.min(...values) - 0.6, hi = Math.max(...values) + 0.6;
+  const [ref, W] = useW();
+  const H = 80, lo = Math.min(...values) - 0.6, hi = Math.max(...values) + 0.6;
   const first = values[0], last = values[values.length - 1], d = last - first;
   return (
-    <Svg w={W} h={H + 14} label={`Weight over ${values.length} check-ins, from ${first} to ${last} kg (${d >= 0 ? "+" : ""}${d.toFixed(1)} kg)`}>
+    <Svg svgRef={ref} w={W} h={H + 14} label={`Weight over ${values.length} check-ins, from ${first} to ${last} kg (${d >= 0 ? "+" : ""}${d.toFixed(1)} kg)`}>
       <polyline fill="none" stroke={C.sage} strokeWidth={2.2} strokeLinejoin="round" points={pts(values, W, H, lo, hi, 10)} />
       {values.map((v, i) => (
         <circle key={i} cx={10 + (i * (W - 20)) / Math.max(values.length - 1, 1)} cy={yy(v, H, lo, hi, 10)} r={3} fill={C.sage} />
