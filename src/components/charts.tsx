@@ -533,3 +533,23 @@ export function ZoneBar({ value, min, max, zones, unit }: {
     </Svg>
   );
 }
+
+/** A day from 05:00 to midnight with a tick for each reminder time. */
+export function TimeTicks({ times, color = C.sage, label }: { times: string[]; color?: string; label: string }) {
+  const [ref, W] = useW();
+  const start = 5 * 60, end = 24 * 60;
+  const x = (hhmm: string) => {
+    const [h, m] = hhmm.split(":").map(Number);
+    const t = Math.min(Math.max(h * 60 + m, start), end);
+    return 4 + ((t - start) / (end - start)) * (W - 8);
+  };
+  return (
+    <Svg svgRef={ref} w={W} h={30} label={label}>
+      <line x1={4} x2={W - 4} y1={10} y2={10} stroke={C.track} strokeWidth={4} strokeLinecap="round" />
+      {times.map((t) => <rect key={t} x={x(t) - 1.5} y={3} width={3} height={14} rx={1.5} fill={color} />)}
+      {["06:00", "12:00", "18:00", "23:00"].map((t) => (
+        <text key={t} x={x(t)} y={28} fontSize={9} textAnchor="middle" fill={C.muted}>{t === "23:00" ? "11 pm" : t === "12:00" ? "noon" : t === "06:00" ? "6 am" : "6 pm"}</text>
+      ))}
+    </Svg>
+  );
+}

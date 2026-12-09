@@ -41,7 +41,10 @@ export function NextUp() {
     <section aria-labelledby="next-h" className="rounded-[var(--radius-panel)] bg-sage p-5 text-cream lg:p-6">
       <div className="flex items-center justify-between">
         <h2 id="next-h" className="font-sans text-sm font-medium text-cream/85">Next up</h2>
-        <Link href="/app/plan" className="text-xs text-cream underline underline-offset-4">Today&apos;s plan</Link>
+        <span className="flex gap-4">
+          <Link href="/app/reminders" className="text-xs text-cream underline underline-offset-4">Reminders</Link>
+          <Link href="/app/plan" className="text-xs text-cream underline underline-offset-4">Today&apos;s plan</Link>
+        </span>
       </div>
       {nextPlan ? (
         <div className="mt-2">
