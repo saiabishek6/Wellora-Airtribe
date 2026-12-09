@@ -1,26 +1,104 @@
 @import "tailwindcss";
 
+/* Wellora tokens, from the brand book (page 10) and the blueprint. */
+@theme {
+  --color-sage: #1F4D3A;        /* Sage Green: headings, Move ring, primary actions */
+  --color-sage-deep: #163A2B;   /* pressed / reversed panels */
+  --color-moss: #6B8F5E;        /* Moss: water ring, leaves */
+  --color-leaf: #8FB07F;        /* light leaf from the logo, REM sleep */
+  --color-gold: #D9A441;        /* Warm Gold: protein ring, goals, sun. Fill only, never text on cream */
+  --color-gold-ink: #8A6217;    /* gold for text */
+  --color-neutral: #EDE4D3;     /* Soft Neutral: tiles */
+  --color-mist: #DCE5D3;        /* Light Sage: safe-range bands, selected states */
+  --color-cream: #F7F3EC;       /* page ground */
+  --color-ink: #3A3F3B;         /* body text */
+  --color-muted: #5B625D;       /* secondary text, 5.8:1 on cream */
+  --color-track: #E3DACA;       /* empty ring and bar tracks */
+  --color-line: #DDD3C1;        /* hairlines */
+  --color-warn-bg: #F6EBD3;     /* "elevated" zone */
+  --color-alert-bg: #F3DDD2;    /* "high" zone */
+  --color-alert: #9A3E2C;       /* text for doctor/urgent messages, 6.4:1 on cream */
+
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-lora), ui-serif, Georgia, serif;
+
+  /* Type scale (1.25, rounded), 16px base */
+  --text-2xs: 0.75rem;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 1.875rem;
+  --text-3xl: 2.375rem;
+  --text-4xl: 3rem;
+  --text-5xl: 3.75rem;
+
+  --radius-tile: 18px;
+  --radius-panel: 28px;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--color-cream);
+  color: var(--color-ink);
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.6;
+  font-feature-settings: "tnum" 0;
 }
+
+h1, h2, h3, .serif {
+  font-family: var(--font-serif);
+  color: var(--color-sage);
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+/* Numbers line up in charts and tiles */
+.num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-gold);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* The one orchestrated motion: rings draw in on load. */
+@keyframes ring-draw {
+  from { stroke-dasharray: 0 var(--c); }
+}
+.ring-arc {
+  animation: ring-draw 1.1s cubic-bezier(.2,.7,.2,1) both;
+}
+@keyframes curve-draw {
+  from { stroke-dashoffset: var(--len); }
+  to { stroke-dashoffset: 0; }
+}
+.curve-draw {
+  stroke-dasharray: var(--len);
+  animation: curve-draw 1.6s ease-out .2s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring-arc, .curve-draw { animation: none; }
+  * { scroll-behavior: auto !important; transition: none !important; }
+}
+
+.sr-only-focusable:not(:focus) {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* Bottom bar leaves room for the iPhone home indicator */
+.safe-bottom { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
