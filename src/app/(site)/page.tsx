@@ -20,9 +20,10 @@ function Pillar({ id, name, line, children, aside }: { id: string; name: string;
 export default function Home() {
   return (
     <>
+      <SiteHeader tone="dark" />
+      <main id="content" className="bg-cream">
       <div className="bg-sage text-cream">
-        <SiteHeader tone="dark" />
-        <section id="content" className="mx-auto grid max-w-[1180px] items-center gap-12 [&>*]:min-w-0 px-5 pt-8 pb-20 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-16 lg:px-10 lg:pt-14 lg:pb-28">
+        <section aria-label="Introduction" className="mx-auto grid max-w-[1180px] items-center gap-12 [&>*]:min-w-0 px-5 pt-8 pb-20 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-16 lg:px-10 lg:pt-14 lg:pb-28">
           <div>
             <h1 className="max-w-xl text-[2.6rem] leading-[1.08] text-cream sm:text-6xl">Small steps for a healthier, happier you</h1>
             <p className="mt-5 font-serif text-xl italic text-gold">Your Health, Rebalanced.</p>
@@ -38,7 +39,6 @@ export default function Home() {
         </section>
       </div>
 
-      <main className="bg-cream">
         <section className="mx-auto max-w-[1180px] px-5 py-16 lg:px-10 lg:py-20">
           <p className="max-w-3xl font-serif text-[1.7rem] leading-snug text-sage lg:text-[2.1rem]">
             Health data lives in five places: a watch app, a glucose app, a diet app, a BP diary and memory. None of them tells you what to do next.

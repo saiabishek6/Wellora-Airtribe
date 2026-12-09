@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/Button";
@@ -46,9 +46,10 @@ export default function Onboarding() {
   const [deviceMsg, setDeviceMsg] = useState("");
   const [consent, setConsent] = useState(false);
 
-  // Prefill when returning to setup.
-  useEffect(() => {
-    if (!me) return;
+  // Prefill when returning to setup (adjusts state during render when `me` arrives or changes).
+  const [prefilledFrom, setPrefilledFrom] = useState<typeof me>(null);
+  if (me && me !== prefilledFrom) {
+    setPrefilledFrom(me);
     const p = me.profile;
     setName(p.name ?? "");
     setDob(p.dob ?? "");
@@ -60,7 +61,7 @@ export default function Onboarding() {
     setDiet(p.diet_type ?? "veg");
     setWake(p.wake_time?.slice(0, 5) ?? "06:30");
     setSleep(p.sleep_time?.slice(0, 5) ?? "22:30");
-  }, [me]);
+  }
 
   const bmi = useMemo(() => calcBmi(Number(height), Number(weight)), [height, weight]);
   const uid = me?.user.id;

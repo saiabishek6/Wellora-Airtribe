@@ -29,7 +29,8 @@ function LogInner() {
   const [ai, setAi] = useState<boolean | null>(null);
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
 
-  useEffect(() => { setTab(initial); }, [initial]);
+  const [shownInitial, setShownInitial] = useState(initial);
+  if (initial !== shownInitial) { setShownInitial(initial); setTab(initial); }
   useEffect(() => {
     fetch("/api/ai/status").then((r) => r.json()).then((j) => setAi(Boolean(j.connected))).catch(() => setAi(false));
   }, []);

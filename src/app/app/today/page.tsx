@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useAppData } from "@/components/app/AppData";
 import { Empty, FlagNote, Loading, Panel, fmt, hm } from "@/components/app/ui";
-import { C, GlucoseCurve, HourlyBars, Rings, Sparkline } from "@/components/charts";
+import { C, GlucoseCurve, HourlyBars, Rings, Sparkline, starts } from "@/components/charts";
 import { IconPlus } from "@/components/icons";
 import { NextUp } from "@/components/app/NextUp";
 import { supabaseBrowser } from "@/lib/supabase/client";
@@ -81,7 +81,7 @@ export default function Today() {
           </div>
           <button
             type="button" onClick={addGlass} disabled={saving}
-            className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-moss px-5 text-sm font-medium text-white hover:bg-[#5C7D50] disabled:opacity-70 sm:w-auto"
+            className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-moss-deep px-5 text-sm font-medium text-white hover:bg-[#42613A] disabled:opacity-70 sm:w-auto"
           >
             <IconPlus size={18} /> Glass of water
           </button>
@@ -141,15 +141,13 @@ function SleepStrip({ segs }: { segs: { stage: string; min: number }[] }) {
   const tot = segs.reduce((a, s) => a + s.min, 0) || 1;
   const color: Record<string, string> = { deep: C.sage, light: C.moss, rem: C.leaf, awake: C.gold };
   const lvl: Record<string, number> = { awake: 0, rem: 1, light: 2, deep: 3 };
-  let x = 0;
+  const xs = starts(segs.map((s) => (s.min / tot) * 100));
   return (
     <svg viewBox="0 0 100 26" className="block h-auto w-full" role="img" aria-label="Sleep stages last night">
       {segs.length === 0 && <line x1={0} x2={100} y1={13} y2={13} stroke={C.track} strokeDasharray="3 3" />}
       {segs.map((s, i) => {
         const w = (s.min / tot) * 100;
-        const el = <rect key={i} x={x} y={lvl[s.stage] * 6 + 1} width={Math.max(w - 0.6, 0.6)} height={5} rx={1.5} fill={color[s.stage]} />;
-        x += w;
-        return el;
+        return <rect key={i} x={xs[i]} y={lvl[s.stage] * 6 + 1} width={Math.max(w - 0.6, 0.6)} height={5} rx={1.5} fill={color[s.stage]} />;
       })}
     </svg>
   );

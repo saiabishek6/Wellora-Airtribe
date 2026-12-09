@@ -26,7 +26,7 @@ function Devices() {
     const { data } = await supabaseBrowser().from("devices").select("id, provider, device_type, label, connected_at, last_sync").order("connected_at");
     setDevices((data ?? []) as Device[]);
   }, []);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { void (async () => { await load(); })(); }, [load]);
 
   async function sample() {
     setBusy(true); setMsg(null);
@@ -171,10 +171,11 @@ function DangerZone() {
 
 export default function Me() {
   const { me, days } = useAppData();
+  const [now] = useState(Date.now);
   if (!me || !days) return <Loading label="Loading" />;
   const p = me.profile;
   const b = bmi(p.height_cm, days.latest.weight?.v ?? p.weight_kg);
-  const age = p.dob ? Math.floor((Date.now() - new Date(p.dob).getTime()) / (365.25 * 864e5)) : null;
+  const age = p.dob ? Math.floor((now - new Date(p.dob).getTime()) / (365.25 * 864e5)) : null;
   const goals = [
     { label: "Steps", v: Math.round(days.today.steps), goal: me.goals.steps, unit: "", color: C.sage },
     { label: "Protein", v: Math.round(days.today.protein), goal: me.goals.protein_g, unit: "g", color: C.gold },

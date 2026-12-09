@@ -73,7 +73,7 @@ export function WaterLog() {
     <Panel title="Water" value={days.today.glasses} unit={`of ${me.goals.water_glasses} glasses today`} note="A glass is 250 ml" className="max-w-2xl">
       <Glasses filled={days.today.glasses} total={me.goals.water_glasses} />
       <div className="mt-4 flex flex-wrap gap-2" aria-live="polite">
-        <Button onClick={() => add(250)} disabled={busy} className="bg-moss hover:bg-[#5C7D50]"><IconPlus size={18} /> Glass, 250 ml</Button>
+        <Button onClick={() => add(250)} disabled={busy} className="bg-moss-deep hover:bg-[#42613A]"><IconPlus size={18} /> Glass, 250 ml</Button>
         <Button variant="secondary" onClick={() => add(500)} disabled={busy}><IconPlus size={18} /> Bottle, 500 ml</Button>
       </div>
     </Panel>
@@ -125,7 +125,8 @@ export function ExerciseLog() {
 // ---------------------------------------------------------------------------
 export function SleepLog() {
   const { me, refresh } = useAppData();
-  const yesterday = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+  const [now] = useState(Date.now);
+  const yesterday = new Date(now - 864e5).toISOString().slice(0, 10);
   const today = new Date().toISOString().slice(0, 10);
   const [bed, setBed] = useState(`${yesterday}T${me?.profile.sleep_time?.slice(0, 5) ?? "22:30"}`);
   const [wake, setWake] = useState(`${today}T${me?.profile.wake_time?.slice(0, 5) ?? "06:30"}`);

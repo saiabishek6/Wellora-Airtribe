@@ -46,7 +46,7 @@ export default function Nourish() {
         <Panel title="Water" value={t.glasses} unit={`of ${me.goals.water_glasses} glasses`} note={`${fmt(t.waterMl / 1000, 2)} litres today`} className="lg:col-span-6">
           <Glasses filled={t.glasses} total={me.goals.water_glasses} />
           <div className="mt-4 flex gap-2">
-            <Button onClick={() => water(1)} disabled={busy} className="bg-moss hover:bg-[#5C7D50]"><IconPlus size={18} /> Add a glass</Button>
+            <Button onClick={() => water(1)} disabled={busy} className="bg-moss-deep hover:bg-[#42613A]"><IconPlus size={18} /> Add a glass</Button>
             <Button variant="secondary" onClick={() => water(-1)} disabled={busy || t.glasses === 0}>Remove one</Button>
           </div>
         </Panel>

@@ -96,6 +96,9 @@ function Arc({ r, w, p, color, delay = 0 }: { r: number; w: number; p: number; c
   );
 }
 
+/** Start position of each item when widths are laid end to end. */
+export const starts = (widths: number[], origin = 0) => widths.map((_, i) => widths.slice(0, i).reduce((a, w) => a + w, origin));
+
 export type RingSpec = { label: string; value: number; goal: number; unit: string; color: string };
 
 /** Three concentric rings: steps (sage), protein (gold), water (moss). */
@@ -217,19 +220,18 @@ export function ProteinBlocks({ meals, goal }: { meals: { label: string; g: numb
   const [ref, W] = useW();
   const total = meals.reduce((a, m) => a + m.g, 0), scale = Math.max(goal, total) * 1.02;
   const s = W / scale, colors = [C.sage, C.moss, C.gold, C.pale, C.leaf];
-  let x = 0;
+  const xs = starts(meals.map((m) => m.g * s)), x = meals.reduce((a, m) => a + m.g * s, 0);
   const left = Math.max(goal - total, 0);
   return (
     <Svg svgRef={ref} w={W} h={58} label={`Protein ${fmt(total)} of ${fmt(goal)} grams: ${meals.map((m) => `${m.label} ${fmt(m.g)} g`).join(", ")}`}>
       {meals.map((m, i) => {
-        const w = Math.max(m.g * s - 3, 2), node = (
+        const w = Math.max(m.g * s - 3, 2);
+        return (
           <g key={i}>
-            <rect x={x} y={8} width={w} height={26} rx={6} fill={colors[i % colors.length]} />
-            {w > 34 && <text x={x + w / 2} y={25} fontSize={10} textAnchor="middle" fill={i === 2 ? C.ink : "#fff"}>{m.label[0]} {fmt(m.g)}g</text>}
+            <rect x={xs[i]} y={8} width={w} height={26} rx={6} fill={colors[i % colors.length]} />
+            {w > 34 && <text x={xs[i] + w / 2} y={25} fontSize={10} textAnchor="middle" fill={i === 2 ? C.ink : "#fff"}>{m.label[0]} {fmt(m.g)}g</text>}
           </g>
         );
-        x += m.g * s;
-        return node;
       })}
       {left > 0 && <rect x={x} y={8} width={Math.max(left * s - 2, 2)} height={26} rx={6} fill="none" stroke={C.track} strokeDasharray="3 3" strokeWidth={1.5} />}
       <line x1={goal * s - 1} x2={goal * s - 1} y1={2} y2={40} stroke={C.gold} strokeWidth={2.5} />
@@ -399,7 +401,7 @@ export function Hypnogram({ segments, start, end, height = 100 }: { segments: { 
   const [ref, W] = useW();
   const row = (height - 16) / 4, left = 40, tot = segments.reduce((a, s) => a + s.min, 0) || 1;
   const byStage = STAGE_ORDER.map((s) => ({ s, m: segments.filter((x) => x.stage === s).reduce((a, x) => a + x.min, 0) }));
-  let x = left;
+  const xs = starts(segments.map((seg) => (seg.min / tot) * (W - left)), left);
   return (
     <Svg svgRef={ref} w={W} h={height} label={`Sleep stages from ${start} to ${end}: ${byStage.map((b) => `${STAGE_NAME[b.s]} ${Math.round(b.m)} minutes`).join(", ")}`}>
       {STAGE_ORDER.map((s, i) => (
@@ -407,9 +409,7 @@ export function Hypnogram({ segments, start, end, height = 100 }: { segments: { 
       ))}
       {segments.map((seg, i) => {
         const w = (seg.min / tot) * (W - left), lvl = STAGE_ORDER.indexOf(seg.stage);
-        const el = <rect key={i} x={x} y={lvl * row + 3} width={Math.max(w - 1, 1)} height={row - 6} rx={3} fill={STAGE_COLOR[seg.stage]} />;
-        x += w;
-        return el;
+        return <rect key={i} x={xs[i]} y={lvl * row + 3} width={Math.max(w - 1, 1)} height={row - 6} rx={3} fill={STAGE_COLOR[seg.stage]} />;
       })}
       <text x={left} y={height - 2} fontSize={9} fill={C.muted}>{start}</text>
       <text x={W} y={height - 2} fontSize={9} textAnchor="end" fill={C.muted}>{end}</text>
@@ -516,8 +516,7 @@ export function ZoneBar({ value, min, max, zones, unit }: {
 }) {
   const [ref, W] = useW();
   const x = (v: number) => ((Math.min(Math.max(v, min), max) - min) / (max - min)) * W;
-  let from = min;
-  const segs = zones.map((z) => { const s = { ...z, from }; from = z.to; return s; });
+  const segs = zones.map((z, i) => ({ ...z, from: i ? zones[i - 1].to : min }));
   const vx = x(value);
   const hit = segs.find((s) => value < s.to) ?? segs[segs.length - 1];
   return (

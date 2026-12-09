@@ -9,6 +9,7 @@
     "lint": "eslint",
     "setup:local": "supabase start && node scripts/setup-local.mjs",
     "check:rls": "node scripts/rls-check.mjs",
+    "check:a11y": "node scripts/a11y.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

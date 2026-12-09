@@ -46,7 +46,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   }, [router]);
 
   useEffect(() => {
-    void refresh();
+    void (async () => { await refresh(); })();
   }, [refresh]);
 
   // New users finish setup before anything else.

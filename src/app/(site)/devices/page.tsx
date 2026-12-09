@@ -31,7 +31,7 @@ export default function Devices() {
 
       <h2>For developers</h2>
       <p>Each device gets its own key from <strong>Me, then Devices</strong>. Readings are sent as JSON:</p>
-      <pre className="overflow-x-auto rounded-2xl bg-sage p-5 text-sm leading-relaxed text-cream"><code>{`POST /api/readings
+      <pre tabIndex={0} aria-label="Example request" className="overflow-x-auto rounded-2xl bg-sage p-5 text-sm leading-relaxed text-cream"><code>{`POST /api/readings
 Authorization: Bearer wlr_dev_…
 
 { "readings": [

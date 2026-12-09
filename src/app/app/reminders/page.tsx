@@ -34,7 +34,7 @@ function PushCard() {
     const sub = await reg.pushManager.getSubscription();
     setState(sub ? "on" : "off");
   }, [vapid]);
-  useEffect(() => { check().catch(() => setState("unsupported")); }, [check]);
+  useEffect(() => { void (async () => { await check().catch(() => setState("unsupported")); })(); }, [check]);
 
   async function turnOn() {
     setBusy(true); setMsg(null);
@@ -199,7 +199,7 @@ export default function RemindersPage() {
     const { data } = await supabaseBrowser().from("reminders").select("id, kind, label, schedule, enabled, last_sent").order("created_at");
     setRows((data ?? []) as ReminderRow[]);
   }, []);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { void (async () => { await load(); })(); }, [load]);
 
   if (!me || !rows) return <Loading label="Loading reminders" />;
 

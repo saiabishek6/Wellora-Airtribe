@@ -101,7 +101,7 @@ export const CONDITION_PAGES: ConditionPage[] = [
     id: "allergies", slug: "food-allergies", name: "Food allergies",
     title: "Food allergies: never suggested, always flagged",
     description: "Tell Wellora your allergies once. Foods that contain them are never suggested, and meal photos are checked for them, including common Indian names.",
-    intro: "Allergens hide in Indian cooking: peanuts in poha, cashew in gravies, besan in batters. Wellora checks every plan and meal photo against your list, including local names.",
+    intro: "Allergens hide in Indian cooking: peanuts in poha, cashew in gravies, ghee in dal. Wellora checks every plan and meal photo against your list, including local names.",
     tracks: ["Your allergy list, with severity", "Every AI suggestion checked before you see it", "Meal photos checked for likely hidden ingredients", "A confirmation step before a flagged meal is logged"],
     food: "Allergen foods are never suggested.",
     reminders: "None needed: the check runs on every plan and photo.",
