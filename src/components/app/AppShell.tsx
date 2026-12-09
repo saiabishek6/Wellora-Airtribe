@@ -30,11 +30,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   if (onboarding) return <>{children}</>;
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[248px_minmax(0,1fr)] print:block">
       <a href="#main" className="sr-only-focusable fixed top-2 left-2 z-50 rounded-lg bg-sage px-4 py-2 text-cream">Skip to content</a>
 
       {/* Desktop rail */}
-      <aside className="sticky top-0 hidden h-dvh flex-col bg-sage px-5 py-7 text-cream lg:flex">
+      <aside className="sticky top-0 hidden h-dvh flex-col bg-sage px-5 py-7 text-cream lg:flex print:!hidden">
         <Link href="/app/today" aria-label="Wellora, today" className="px-2"><Logo size={34} reversed /></Link>
         <nav aria-label="Main" className="mt-10 flex flex-col gap-1">
           {[TABS[0], ...DETAIL, ...TABS.slice(1)].map(({ href, label, Icon }) => (
@@ -61,7 +61,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       {/* Mobile tab bar */}
-      <nav aria-label="Main" className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-cream/95 backdrop-blur lg:hidden">
+      <nav aria-label="Main" className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-cream/95 backdrop-blur lg:hidden print:hidden">
         <ul className="mx-auto grid max-w-[460px] grid-cols-5">
           {TABS.map(({ href, label, Icon }) => {
             const on = active(href) || (href === "/app/today" && DETAIL.some((d) => active(d.href)));
