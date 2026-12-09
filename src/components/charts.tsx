@@ -375,7 +375,7 @@ export function BpZones({ readings, height = 110 }: { readings: { sys: number; d
         </g>
       ))}
       {readings.map((r, i) => {
-        const x = left + 12 + i * step, y = yy(r.sys, H, lo, hi, 0);
+        const x = readings.length === 1 ? (left + W) / 2 : left + 12 + i * step, y = yy(r.sys, H, lo, hi, 0);
         const showLabel = r.label && r.label !== readings[i - 1]?.label;
         return (
           <g key={i}>
@@ -503,5 +503,33 @@ export function Legend({ items }: { items: { color: string; label: string; shape
         </li>
       ))}
     </ul>
+  );
+}
+
+/**
+ * One reading placed on labelled zones, e.g. glucose 70–140 "in range".
+ * Zones are named in text under the bar; the marker carries the number.
+ */
+export function ZoneBar({ value, min, max, zones, unit }: {
+  value: number; min: number; max: number; unit: string;
+  zones: { to: number; label: string; color: string }[];
+}) {
+  const [ref, W] = useW();
+  const x = (v: number) => ((Math.min(Math.max(v, min), max) - min) / (max - min)) * W;
+  let from = min;
+  const segs = zones.map((z) => { const s = { ...z, from }; from = z.to; return s; });
+  const vx = x(value);
+  const hit = segs.find((s) => value < s.to) ?? segs[segs.length - 1];
+  return (
+    <Svg svgRef={ref} w={W} h={58} label={`${value} ${unit}, in the ${hit.label} zone`}>
+      {segs.map((s) => (
+        <g key={s.label}>
+          <rect x={x(s.from)} y={18} width={Math.max(0, x(s.to) - x(s.from)) - 1} height={12} fill={s.color} />
+          <text x={(x(s.from) + x(s.to)) / 2} y={46} fontSize={10} textAnchor="middle" fill={C.ink}>{s.label}</text>
+        </g>
+      ))}
+      <line x1={vx} x2={vx} y1={12} y2={34} stroke={C.sage} strokeWidth={2.5} />
+      <text x={Math.min(Math.max(vx, 16), W - 16)} y={9} fontSize={11} fontWeight={600} textAnchor="middle" fill={C.sage}>{value}</text>
+    </Svg>
   );
 }
