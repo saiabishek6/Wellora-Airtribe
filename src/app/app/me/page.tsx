@@ -1,4 +1,5 @@
 "use client";
+import { useNow } from "@/lib/use-now";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -169,13 +170,33 @@ function DangerZone() {
   );
 }
 
+function AdminLink() {
+  const [admin, setAdmin] = useState(false);
+  useEffect(() => {
+    void (async () => {
+      const j = await fetch("/api/admin/check").then((r) => r.json()).catch(() => ({ admin: false }));
+      setAdmin(Boolean(j.admin));
+    })();
+  }, []);
+  if (!admin) return null;
+  return (
+    <Link href="/app/admin" className="flex items-center justify-between gap-3 rounded-[var(--radius-panel)] bg-neutral p-5 hover:bg-mist lg:p-6">
+      <span>
+        <span className="block font-serif text-xl text-sage">Admin console</span>
+        <span className="mt-1 block text-sm text-ink">Condition rules, device sync and flagged AI replies</span>
+      </span>
+      <IconChevron size={20} className="shrink-0 text-sage" />
+    </Link>
+  );
+}
+
 export default function Me() {
   const { me, days } = useAppData();
-  const [now] = useState(Date.now);
+  const now = useNow();
   if (!me || !days) return <Loading label="Loading" />;
   const p = me.profile;
   const b = bmi(p.height_cm, days.latest.weight?.v ?? p.weight_kg);
-  const age = p.dob ? Math.floor((now - new Date(p.dob).getTime()) / (365.25 * 864e5)) : null;
+  const age = p.dob && now ? Math.floor((now - new Date(p.dob).getTime()) / (365.25 * 864e5)) : null;
   const goals = [
     { label: "Steps", v: Math.round(days.today.steps), goal: me.goals.steps, unit: "", color: C.sage },
     { label: "Protein", v: Math.round(days.today.protein), goal: me.goals.protein_g, unit: "g", color: C.gold },
@@ -225,6 +246,7 @@ export default function Me() {
             </span>
             <IconChevron size={20} className="shrink-0" />
           </Link>
+          <AdminLink />
           <Link href="/app/reminders" className="flex items-center justify-between gap-3 rounded-[var(--radius-panel)] bg-[#FFFCF6] p-5 ring-1 ring-line/70 hover:ring-moss lg:p-6">
             <span className="flex items-center gap-3"><IconBell size={20} className="text-sage" /><span className="text-sm font-medium text-ink">Reminders and notifications</span></span>
             <IconChevron size={18} className="text-muted" />

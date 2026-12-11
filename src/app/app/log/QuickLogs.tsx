@@ -1,4 +1,5 @@
 "use client";
+import { useNow } from "@/lib/use-now";
 import Link from "next/link";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useAppData } from "@/components/app/AppData";
@@ -124,10 +125,14 @@ export function ExerciseLog() {
 
 // ---------------------------------------------------------------------------
 export function SleepLog() {
+  const now = useNow();
+  return now === null ? null : <SleepForm now={now} />;
+}
+
+function SleepForm({ now }: { now: number }) {
   const { me, refresh } = useAppData();
-  const [now] = useState(Date.now);
   const yesterday = new Date(now - 864e5).toISOString().slice(0, 10);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = new Date(now).toISOString().slice(0, 10);
   const [bed, setBed] = useState(`${yesterday}T${me?.profile.sleep_time?.slice(0, 5) ?? "22:30"}`);
   const [wake, setWake] = useState(`${today}T${me?.profile.wake_time?.slice(0, 5) ?? "06:30"}`);
   const s = useSubmit();

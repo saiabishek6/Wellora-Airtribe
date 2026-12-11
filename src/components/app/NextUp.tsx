@@ -48,13 +48,13 @@ export function NextUp() {
       </div>
       {nextPlan ? (
         <div className="mt-2">
-          <p className="num text-sm text-gold">{nextPlan.time}</p>
+          <p className="num text-sm text-gold-light">{nextPlan.time}</p>
           <p className="mt-0.5 font-serif text-xl text-cream">{nextPlan.title}</p>
           <p className="mt-1 text-sm text-cream/85">{nextPlan.detail}</p>
         </div>
       ) : nextReminder ? (
         <div className="mt-2">
-          <p className="num text-sm text-gold">{nextReminder.time}</p>
+          <p className="num text-sm text-gold-light">{nextReminder.time}</p>
           <p className="mt-0.5 font-serif text-xl text-cream">{nextReminder.label}</p>
           <p className="mt-1 text-sm text-cream/85">
             From your reminder schedule. <Link href="/app/plan" className="underline underline-offset-4">Write today&apos;s plan</Link> for meals and timings built around your conditions.

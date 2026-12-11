@@ -1,4 +1,5 @@
 "use client";
+import { useNow } from "@/lib/use-now";
 import { useEffect, useRef, useState } from "react";
 import { useAppData } from "@/components/app/AppData";
 import { CoachChart } from "@/components/app/CoachChart";
@@ -26,7 +27,7 @@ function WeeklyInsight({ ai }: { ai: boolean | null }) {
   const [insight, setInsight] = useState<Insight | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const [now] = useState(Date.now);
+  const now = useNow();
   useEffect(() => {
     void (async () => {
       const { data } = await supabaseBrowser().from("ai_outputs").select("output, created_at").eq("kind", "insight").order("created_at", { ascending: false }).limit(1);
@@ -40,7 +41,7 @@ function WeeklyInsight({ ai }: { ai: boolean | null }) {
     if (res.ok) setInsight(j); else setErr(j.message ?? "The insight could not be written.");
     setBusy(false);
   }
-  const stale = !insight?.created_at || now - new Date(insight.created_at).getTime() > 6 * 864e5;
+  const stale = !insight?.created_at || (now !== null && now - new Date(insight.created_at).getTime() > 6 * 864e5);
   return (
     <section aria-labelledby="week-h" className="rounded-[var(--radius-panel)] bg-neutral p-5 lg:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">

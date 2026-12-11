@@ -18,6 +18,9 @@ export default function Disclaimer() {
       <h2>AI</h2>
       <p>Meal estimates, plans, insights and Coach answers are written by Claude, an AI model from Anthropic. They can be wrong. Portions from a photo are estimates; check them before you save. Every suggestion is checked against your allergy list, but always read labels yourself.</p>
 
+      <h2>Questions</h2>
+      <p>Write to <a href="mailto:saiabishek6@gmail.com">saiabishek6@gmail.com</a>. We can&apos;t give medical advice by email.</p>
+
       <h2>Readings</h2>
       <p>Charts show what your devices and entries report. A device can be wrong or out of date. If a reading worries you, check it again and speak to your doctor.</p>
     </ProsePage>

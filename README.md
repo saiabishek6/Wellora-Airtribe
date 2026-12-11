@@ -4,6 +4,7 @@
 
 - **The public website**: home, a page per condition, devices, pricing, privacy and a medical disclaimer.
 - **The app**: Today, Move, Nourish, Vitals, Rest, Log, Coach, Plan, Reminders and Me, with a printable doctor report.
+- **An admin console** at `/app/admin` for the emails in `ADMIN_EMAILS`: doctor sign-off and editing of condition rules, device sync health, and AI replies the safety rules flagged.
 - **An installable phone app (PWA)**: add it to your home screen and reminders arrive as push notifications.
 
 Stack: Next.js 16 (App Router), React 19, TypeScript, Tailwind 4, Supabase (Postgres, Auth, Storage, pg_cron, Vault) and the Anthropic API.
@@ -64,6 +65,7 @@ Copy `.env.example` to `.env.local`. Locally, `npm run setup:local` fills everyt
 | `VAPID_SUBJECT` | `mailto:` plus a contact address for push services | no |
 | `CRON_SECRET` | Any long random string, e.g. `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` | no |
 | `NEXT_PUBLIC_SITE_URL` | The app's public URL (`http://localhost:3000` locally) | yes |
+| `ADMIN_EMAILS` | Comma-separated sign-in emails allowed into the admin console | no |
 
 After adding `ANTHROPIC_API_KEY`, restart `npm run dev`.
 
@@ -148,7 +150,15 @@ Content-Type: application/json
 
 Condition rules are starting wellness guidance, marked **pending doctor review** wherever they appear. The AI receives numbers only, never the user's name or email.
 
-## 6. Checks
+## 6. Admin console
+
+Open **Me → Admin console** (shown only to admins), or go to `/app/admin`. Anyone not on `ADMIN_EMAILS` gets a 404. Every read and write runs on the server after that check.
+
+- **Condition rules:** each rule shows **Pending doctor review** until you record a doctor's name and the date. Changing a rule's value clears its sign-off. The Plan screen and the AI read these rules live. The safety thresholds (BP and glucose zones) are enforced in `src/lib/rules.ts`, so they can be signed off here but not edited.
+- **Device sync health:** every connected device, when it last synced, and how many readings it sent in the last 24 hours.
+- **Flagged AI replies:** output the rules engine changed or blocked, such as an allergen in a meal or plan.
+
+## 7. Checks
 
 ```bash
 npm run lint
@@ -159,11 +169,11 @@ npm run check:a11y    # Axe (WCAG 2.2 AA + best practice) on site and app pages 
 
 `check:a11y` scans the public pages, then signs in to the app. It gets a one-time code from **local** Supabase with the secret key, so nothing is typed by hand. Set `WELLORA_DEMO_EMAIL` to an account that has finished setup on your machine; the default is `priya@wellora.test`. It uses Playwright's Chromium, or falls back to installed Chrome.
 
-## 7. Layout
+## 8. Layout
 
 ```
 src/app/(site)/        public website
-src/app/app/           the signed-in app (Today, Move, Nourish, Vitals, Rest, Log, Coach, Plan, Reminders, Me)
+src/app/app/           the signed-in app (Today, Move, Nourish, Vitals, Rest, Log, Coach, Plan, Reminders, Me, Admin)
 src/app/api/           server routes: readings, AI (meal photo, plan, insight, coach), push, cron, account
 src/components/charts.tsx   every ring, bar and curve (hand-drawn SVG)
 src/lib/rules.ts       the rules engine

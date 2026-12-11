@@ -1,4 +1,5 @@
 "use client";
+import { useNow } from "@/lib/use-now";
 import { useEffect, useState } from "react";
 import { useAppData } from "@/components/app/AppData";
 import { Loading, PageHeader, fmt, hm } from "@/components/app/ui";
@@ -22,7 +23,7 @@ export default function Report() {
       setMeds((data ?? []) as Med[]);
     })();
   }, []);
-  const [now] = useState(Date.now);
+  const now = useNow();
   if (!me || !days) return <Loading label="Preparing the report" />;
 
   const p = me.profile;
@@ -31,7 +32,7 @@ export default function Report() {
   const tir = days.tir(g);
   const bp = days.bp.slice(-14);
   const weights = days.weight;
-  const age = p.dob ? Math.floor((now - new Date(p.dob).getTime()) / (365.25 * 864e5)) : null;
+  const age = p.dob && now ? Math.floor((now - new Date(p.dob).getTime()) / (365.25 * 864e5)) : null;
   const zoneCounts = bp.reduce<Record<string, number>>((a, r) => { const z = BP_ZONE_LABEL[bpZone(r.sys, r.dia)]; a[z] = (a[z] ?? 0) + 1; return a; }, {});
   const summaryLines = [
     bp.length ? `Blood pressure: ${Object.entries(zoneCounts).map(([z, n]) => `${n} ${z.toLowerCase()}`).join(", ")} (of ${bp.length} readings).` : null,

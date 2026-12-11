@@ -21,7 +21,7 @@ const BASE = process.env.WELLORA_URL ?? "http://localhost:3000";
 const SITE = ["/", "/conditions", "/conditions/pcos", "/conditions/diabetes", "/conditions/high-blood-pressure", "/conditions/hypothyroid",
   "/conditions/chronic-stress", "/conditions/ibs", "/conditions/insomnia", "/conditions/food-allergies", "/devices", "/pricing", "/privacy", "/disclaimer", "/login"];
 const APP = ["/app/today", "/app/move", "/app/nourish", "/app/vitals", "/app/rest", "/app/log", "/app/log?tab=bp", "/app/log?tab=water",
-  "/app/coach", "/app/plan", "/app/reminders", "/app/me", "/app/me/report"];
+  "/app/coach", "/app/plan", "/app/reminders", "/app/me", "/app/me/report", "/app/admin"];
 const WIDTHS = [390, 1440];
 
 async function signIn(page) {

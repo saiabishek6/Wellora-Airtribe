@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: "Privacy", description: "What Wellora
 
 export default function Privacy() {
   return (
-    <ProsePage title="Privacy" lede="Health data is personal. This page says plainly what Wellora keeps, why, and how you stay in control." updated="9 December 2026">
+    <ProsePage title="Privacy" lede="Health data is personal. This page says plainly what Wellora keeps, why, and how you stay in control." updated="11 December 2026">
       <h2>What we collect</h2>
       <ul>
         <li>Your profile: name, date of birth, sex, height, weight, diet type, wake and sleep times.</li>
@@ -33,7 +33,14 @@ export default function Privacy() {
       </ul>
 
       <h2>India&apos;s DPDP Act</h2>
-      <p>Wellora is being reviewed against the Digital Personal Data Protection Act, 2023 before public launch. The consent you give during sign-up names each purpose above. Contact details for our grievance officer will be listed here before launch.</p>
+      <p>Wellora is being reviewed against the Digital Personal Data Protection Act, 2023 before public launch. The consent you give during sign-up names each purpose above. </p>
+
+      <h2>Contact and grievances</h2>
+      <p>For questions about your data, or to raise a complaint under the DPDP Act, write to our grievance officer:</p>
+      <ul>
+        <li><strong>Grievance officer:</strong> Christine Massey, <a href="mailto:christine.massey3579@gmail.com">christine.massey3579@gmail.com</a></li>
+        <li><strong>Support:</strong> Sai Abishek, <a href="mailto:saiabishek6@gmail.com">saiabishek6@gmail.com</a></li>
+      </ul>
     </ProsePage>
   );
 }
